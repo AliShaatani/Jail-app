@@ -1,0 +1,192 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "prisoner_section",
+  "prisoner",
+  "prisoner_name",
+  "prisoner_column",
+  "prisoner_type",
+  "camp",
+  "room",
+  "stay_section",
+  "entry_date",
+  "stay_column",
+  "exit_date",
+  "offense_section",
+  "offense",
+  "status",
+  "active_prisoner"
+ ],
+ "fields": [
+  {
+   "fieldname": "prisoner_section",
+   "label": "Prisoner",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "prisoner",
+   "label": "Prisoner",
+   "fieldtype": "Link",
+   "options": "Prisoner",
+   "reqd": 1,
+   "search_index": 1,
+   "set_only_once": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "prisoner_name",
+   "label": "Prisoner Name",
+   "fieldtype": "Data",
+   "fetch_from": "prisoner.prisoner_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "prisoner_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "prisoner_type",
+   "label": "Prisoner Type",
+   "fieldtype": "Select",
+   "options": "Military\nCivilian",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "camp",
+   "label": "Camp",
+   "fieldtype": "Link",
+   "options": "Camp",
+   "reqd": 1,
+   "search_index": 1,
+   "set_only_once": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "room",
+   "label": "Room / Cell",
+   "fieldtype": "Link",
+   "options": "Jail Room",
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "stay_section",
+   "label": "Custody Period",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "entry_date",
+   "label": "Entry Date",
+   "fieldtype": "Datetime",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "stay_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "exit_date",
+   "label": "Exit Date",
+   "fieldtype": "Datetime",
+   "search_index": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "description": "Clear this date to reopen a stay that was ended by mistake."
+  },
+  {
+   "fieldname": "offense_section",
+   "label": "Offense / Crime",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "offense",
+   "label": "Offense / Crime",
+   "fieldtype": "Text",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "status",
+   "label": "Custody Status",
+   "fieldtype": "Select",
+   "options": "Ongoing\nCompleted",
+   "default": "Ongoing",
+   "hidden": 1,
+   "search_index": 1,
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "active_prisoner",
+   "label": "Active Prisoner",
+   "fieldtype": "Data",
+   "unique": 1,
+   "hidden": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "report_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "istable": 0,
+ "links": [],
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Prisoner Custody",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "write": 1,
+   "email": 1,
+   "delete": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Jail Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "write": 1,
+   "email": 1
+  },
+  {
+   "role": "Jail Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Jail Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:CUS-{#####}",
+ "naming_rule": "Expression",
+ "track_changes": 1,
+ "search_fields": "prisoner_name,camp"
+}

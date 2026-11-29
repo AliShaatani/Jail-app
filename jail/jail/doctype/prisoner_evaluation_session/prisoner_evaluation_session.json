@@ -1,0 +1,250 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "session_section",
+  "instructor",
+  "evaluation_template",
+  "date",
+  "session_column",
+  "camp",
+  "category",
+  "scope",
+  "rooms",
+  "attendance_section",
+  "attendance_mode",
+  "total_strength",
+  "present_count",
+  "absent_count",
+  "attendance_column",
+  "evaluation_type",
+  "calculation_method",
+  "maximum_score",
+  "item_count",
+  "final_percentage",
+  "scores_section",
+  "group_scores",
+  "attendees",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "session_section",
+   "label": "Session Details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "instructor",
+   "label": "Instructor",
+   "fieldtype": "Link",
+   "options": "Instructor",
+   "search_index": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "evaluation_template",
+   "label": "Evaluation Template",
+   "fieldtype": "Link",
+   "options": "Evaluation Template",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date",
+   "label": "Date",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "session_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "camp",
+   "label": "Camp",
+   "fieldtype": "Link",
+   "options": "Camp",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "category",
+   "label": "Category",
+   "fieldtype": "Link",
+   "options": "Evaluation Category",
+   "reqd": 1,
+   "search_index": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "scope",
+   "label": "Scope",
+   "fieldtype": "Select",
+   "options": "Full Jail\nSelected Rooms",
+   "default": "Full Jail",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rooms",
+   "label": "Rooms",
+   "fieldtype": "Table MultiSelect",
+   "options": "Prisoner Session Room",
+   "depends_on": "eval:doc.scope == 'Selected Rooms'"
+  },
+  {
+   "fieldname": "attendance_section",
+   "label": "Attendance",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "attendance_mode",
+   "label": "Attendance Mode",
+   "fieldtype": "Select",
+   "options": "Roster\nCount Only",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_strength",
+   "label": "Total Strength",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "present_count",
+   "label": "Present Count",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "absent_count",
+   "label": "Absent Count",
+   "fieldtype": "Int",
+   "read_only": 1
+  },
+  {
+   "fieldname": "attendance_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "evaluation_type",
+   "label": "Evaluation Type",
+   "fieldtype": "Select",
+   "options": "Individual\nGroup",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "calculation_method",
+   "label": "Calculation Method",
+   "fieldtype": "Select",
+   "options": "Sum\nAverage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "maximum_score",
+   "label": "Maximum Score",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_count",
+   "label": "Item Count",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "final_percentage",
+   "label": "Final Percentage",
+   "fieldtype": "Percent",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "scores_section",
+   "label": "Scores & Attendees",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "group_scores",
+   "label": "Group Scores",
+   "fieldtype": "Table",
+   "options": "Group Score",
+   "depends_on": "eval:doc.evaluation_type == 'Group'"
+  },
+  {
+   "fieldname": "attendees",
+   "label": "Attendees",
+   "fieldtype": "Table",
+   "options": "Prisoner Session Attendee",
+   "depends_on": "eval:doc.attendance_mode == 'Roster'"
+  },
+  {
+   "fieldname": "connections_tab",
+   "label": "Connections",
+   "fieldtype": "Tab Break",
+   "show_dashboard": 1
+  }
+ ],
+ "istable": 0,
+ "links": [
+  {
+   "group": "Evaluation Results",
+   "link_doctype": "Prisoner Evaluation Log",
+   "link_fieldname": "session"
+  },
+  {
+   "group": "Evaluation Results",
+   "link_doctype": "Prisoner Group Evaluation Log",
+   "link_fieldname": "session"
+  }
+ ],
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Prisoner Evaluation Session",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "cancel": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "role": "Jail Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1
+  },
+  {
+   "role": "Jail Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:PES-{#####}",
+ "naming_rule": "Expression",
+ "is_submittable": 1,
+ "track_changes": 1
+}

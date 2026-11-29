@@ -1,0 +1,83 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "room_name",
+  "camp"
+ ],
+ "fields": [
+  {
+   "fieldname": "room_name",
+   "label": "Room / Cell",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "camp",
+   "label": "Camp",
+   "fieldtype": "Link",
+   "options": "Camp",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  }
+ ],
+ "istable": 0,
+ "links": [
+  {
+   "group": "Custody",
+   "link_doctype": "Prisoner Custody",
+   "link_fieldname": "room"
+  }
+ ],
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Jail Room",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Jail Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Jail Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:ROOM-{####}",
+ "naming_rule": "Expression",
+ "title_field": "room_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "camp"
+}

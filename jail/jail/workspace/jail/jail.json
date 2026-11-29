@@ -1,0 +1,168 @@
+{
+ "app": "jail",
+ "charts": [],
+ "content": "[{\"id\": \"sc0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Prisoner Entry / Exit\", \"col\": 4}}, {\"id\": \"sc1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Prisoner Inventory\", \"col\": 4}}, {\"id\": \"sc2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Prisoner Evaluation Tool\", \"col\": 4}}, {\"id\": \"cd0\", \"type\": \"card\", \"data\": {\"card_name\": \"Custody\", \"col\": 4}}, {\"id\": \"cd1\", \"type\": \"card\", \"data\": {\"card_name\": \"Evaluation\", \"col\": 4}}, {\"id\": \"cd2\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "Workspace",
+ "icon": "lock",
+ "is_hidden": 0,
+ "label": "Jail",
+ "title": "Jail",
+ "module": "Jail",
+ "name": "Jail",
+ "public": 1,
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Custody",
+   "link_count": 4,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prisoner Entry / Exit",
+   "link_count": 0,
+   "link_to": "prisoner-movement",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prisoner",
+   "link_count": 0,
+   "link_to": "Prisoner",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prisoner Custody",
+   "link_count": 0,
+   "link_to": "Prisoner Custody",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Prisoner Inventory",
+   "link_count": 0,
+   "link_to": "Prisoner Inventory",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link",
+   "report_ref_doctype": "Prisoner Custody"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Evaluation",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prisoner Evaluation Tool",
+   "link_count": 0,
+   "link_to": "prisoner-evaluation",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prisoner Evaluation Log",
+   "link_count": 0,
+   "link_to": "Prisoner Evaluation Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Prisoner Group Evaluation Log",
+   "link_count": 0,
+   "link_to": "Prisoner Group Evaluation Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Jail Room",
+   "link_count": 0,
+   "link_to": "Jail Room",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Jail Settings",
+   "link_count": 0,
+   "link_to": "Jail Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "roles": [
+  {
+   "role": "Jail Manager"
+  },
+  {
+   "role": "Jail Instructor"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "number_cards": [],
+ "quick_lists": [],
+ "custom_blocks": [],
+ "shortcuts": [
+  {
+   "label": "Prisoner Entry / Exit",
+   "link_to": "prisoner-movement",
+   "type": "Page",
+   "color": "Blue"
+  },
+  {
+   "label": "Prisoner Inventory",
+   "link_to": "Prisoner Inventory",
+   "type": "Report",
+   "color": "Green"
+  },
+  {
+   "label": "Prisoner Evaluation Tool",
+   "link_to": "prisoner-evaluation",
+   "type": "Page",
+   "color": "Orange"
+  }
+ ]
+}

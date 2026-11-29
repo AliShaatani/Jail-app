@@ -1,0 +1,31 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "room"
+ ],
+ "fields": [
+  {
+   "fieldname": "room",
+   "label": "Room / Cell",
+   "fieldtype": "Link",
+   "options": "Jail Room",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Prisoner Session Room",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

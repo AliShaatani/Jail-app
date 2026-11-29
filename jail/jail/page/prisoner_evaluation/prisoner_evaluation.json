@@ -1,0 +1,18 @@
+{
+ "doctype": "Page",
+ "name": "prisoner-evaluation",
+ "page_name": "prisoner-evaluation",
+ "module": "Jail",
+ "title": "Prisoner Evaluation Tool",
+ "standard": "Yes",
+ "system_page": 0,
+ "modified": "2026-11-29 23:30:00.000000",
+ "roles": [
+  {
+   "role": "Jail Instructor"
+  },
+  {
+   "role": "System Manager"
+  }
+ ]
+}

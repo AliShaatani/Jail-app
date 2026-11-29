@@ -1,0 +1,201 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "prisoner",
+  "prisoner_name",
+  "instructor",
+  "session",
+  "evaluation_template",
+  "date",
+  "category",
+  "camp",
+  "custody",
+  "room",
+  "result_column",
+  "status",
+  "total_score",
+  "maximum_score",
+  "percentage",
+  "items_section",
+  "items"
+ ],
+ "fields": [
+  {
+   "fieldname": "prisoner",
+   "label": "Prisoner",
+   "fieldtype": "Link",
+   "options": "Prisoner",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "prisoner_name",
+   "label": "Prisoner Name",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "instructor",
+   "label": "Instructor",
+   "fieldtype": "Link",
+   "options": "Instructor",
+   "search_index": 1,
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "session",
+   "label": "Session",
+   "fieldtype": "Link",
+   "options": "Prisoner Evaluation Session",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "evaluation_template",
+   "label": "Evaluation Template",
+   "fieldtype": "Link",
+   "options": "Evaluation Template",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date",
+   "label": "Date",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "category",
+   "label": "Category",
+   "fieldtype": "Link",
+   "options": "Evaluation Category",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "camp",
+   "label": "Camp",
+   "fieldtype": "Link",
+   "options": "Camp",
+   "reqd": 1,
+   "search_index": 1,
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "custody",
+   "label": "Custody",
+   "fieldtype": "Link",
+   "options": "Prisoner Custody",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "room",
+   "label": "Room / Cell",
+   "fieldtype": "Link",
+   "options": "Jail Room",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "result_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "label": "Status",
+   "fieldtype": "Select",
+   "options": "Present\nAbsent",
+   "reqd": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "total_score",
+   "label": "Total Score",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "maximum_score",
+   "label": "Maximum Score",
+   "fieldtype": "Float",
+   "read_only": 1
+  },
+  {
+   "fieldname": "percentage",
+   "label": "Percentage",
+   "fieldtype": "Percent",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "items",
+   "label": "Items",
+   "fieldtype": "Table",
+   "options": "Log Item",
+   "read_only": 1
+  }
+ ],
+ "istable": 0,
+ "links": [],
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Prisoner Evaluation Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1
+  },
+  {
+   "role": "Jail Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1
+  },
+  {
+   "role": "Jail Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:PEL-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "prisoner_name",
+ "search_fields": "prisoner,evaluation_template,date"
+}

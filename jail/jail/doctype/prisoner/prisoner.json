@@ -1,0 +1,203 @@
+{
+ "actions": [],
+ "creation": "2026-11-29 23:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "details_section",
+  "prisoner_type",
+  "soldier",
+  "prisoner_name",
+  "military_number",
+  "national_id",
+  "details_column",
+  "photo",
+  "phone",
+  "address",
+  "jail_section",
+  "camp",
+  "jail_column",
+  "category",
+  "custody_status",
+  "connections_tab"
+ ],
+ "fields": [
+  {
+   "fieldname": "details_section",
+   "label": "Personal Details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "prisoner_type",
+   "label": "Prisoner Type",
+   "fieldtype": "Select",
+   "options": "Military\nCivilian",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "soldier",
+   "label": "Soldier",
+   "fieldtype": "Link",
+   "options": "Soldier",
+   "unique": 1,
+   "depends_on": "eval:doc.prisoner_type == 'Military'",
+   "mandatory_depends_on": "eval:doc.prisoner_type == 'Military'",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "prisoner_name",
+   "label": "Prisoner Name",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "read_only_depends_on": "eval:doc.prisoner_type == 'Military'",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "military_number",
+   "label": "Military Number",
+   "fieldtype": "Data",
+   "depends_on": "eval:doc.prisoner_type == 'Military'",
+   "read_only": 1
+  },
+  {
+   "fieldname": "national_id",
+   "label": "National ID",
+   "fieldtype": "Data",
+   "unique": 1,
+   "permlevel": 1
+  },
+  {
+   "fieldname": "details_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "photo",
+   "label": "Photo",
+   "fieldtype": "Attach Image",
+   "read_only_depends_on": "eval:doc.prisoner_type == 'Military'"
+  },
+  {
+   "fieldname": "phone",
+   "label": "Phone",
+   "fieldtype": "Data",
+   "permlevel": 1,
+   "read_only_depends_on": "eval:doc.prisoner_type == 'Military'"
+  },
+  {
+   "fieldname": "address",
+   "label": "Address",
+   "fieldtype": "Small Text",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "jail_section",
+   "label": "Jail Details",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "camp",
+   "label": "Camp",
+   "fieldtype": "Link",
+   "options": "Camp",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "Follows the latest entry."
+  },
+  {
+   "fieldname": "jail_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "category",
+   "label": "Category",
+   "fieldtype": "Link",
+   "options": "Evaluation Category",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "custody_status",
+   "label": "Custody Status",
+   "fieldtype": "Select",
+   "options": "Not in Custody\nIn Custody",
+   "default": "Not in Custody",
+   "no_copy": 1,
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "connections_tab",
+   "label": "Connections",
+   "fieldtype": "Tab Break",
+   "show_dashboard": 1
+  }
+ ],
+ "istable": 0,
+ "links": [],
+ "modified": "2026-11-29 23:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Prisoner",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Jail Manager",
+   "read": 1,
+   "report": 1,
+   "print": 1,
+   "export": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Jail Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Jail Instructor",
+   "read": 1,
+   "report": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "format:PRS-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "prisoner_name",
+ "show_title_field_in_link": 1,
+ "search_fields": "military_number,prisoner_type",
+ "image_field": "photo",
+ "icon": "user",
+ "track_changes": 1
+}
