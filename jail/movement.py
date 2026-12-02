@@ -2,10 +2,11 @@
 
 import frappe
 from frappe import _
-from frappe.utils import escape_html
+from frappe.utils import escape_html, get_datetime
 
 from jail.custody import get_ongoing
 from jail.permissions import only_managers
+from ratings.ratings.scoring import parse_payload
 
 ACTIONS = ("Entry", "Exit")
 
@@ -53,7 +54,10 @@ def save_movements(action, rows, camp=None):
 	only_managers()
 	if action not in ACTIONS:
 		frappe.throw(_("Choose Entry or Exit."))
-	rows = [frappe._dict(row) for row in frappe.parse_json(rows) or []]
+	rows = parse_payload(rows or [], list, _("Invalid data."))
+	if any(not isinstance(row, dict) for row in rows):
+		frappe.throw(_("Invalid data."))
+	rows = [frappe._dict(row) for row in rows]
 	if not rows:
 		frappe.throw(_("Select at least one prisoner."))
 	if action == "Entry" and not camp:
@@ -67,6 +71,10 @@ def save_movements(action, rows, camp=None):
 		try:
 			if not row.prisoner or not row.date:
 				frappe.throw(_("Prisoner and date are required."))
+			try:
+				row.date = get_datetime(row.date)
+			except (ValueError, OverflowError, TypeError):
+				frappe.throw(_("Invalid data."))
 			if row.prisoner in seen:
 				frappe.throw(_("The prisoner is listed more than once."))
 			seen.add(row.prisoner)

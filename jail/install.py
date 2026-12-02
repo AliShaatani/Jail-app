@@ -42,6 +42,7 @@ def _ensure_prisoner_category():
 	values = {"subject_doctype": SUBJECT_DOCTYPE, "instructor_role": INSTRUCTOR_ROLE}
 	if name:
 		category = frappe.get_doc("Evaluation Category", name).update(values)
+		category.flags.ratings_adopted = True
 		category.save(ignore_permissions=True)
 	else:
 		category = frappe.get_doc(

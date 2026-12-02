@@ -4,7 +4,7 @@ from frappe.model.document import Document
 
 from jail.custody import get_ongoing
 from jail.integration import get_soldier_values
-from jail.permissions import SUBJECT_DOCTYPE, only_managers
+from jail.permissions import SUBJECT_DOCTYPE, is_system_manager, only_managers
 from ratings.ratings.roster import get_categories
 
 # The type that must be linked to a Soldier.
@@ -21,12 +21,23 @@ class Prisoner(Document):
 		self.set_custody_status()
 
 	def set_category(self):
+		# Read-only on the form; the server must not accept it either.
+		if not is_system_manager():
+			before = self.get_doc_before_save()
+			self.category = before.category if before else None
 		if not self.category:
 			self.category = frappe.db.get_single_value("Jail Settings", "prisoner_category")
 		if self.category not in get_categories(SUBJECT_DOCTYPE):
 			frappe.throw(_("Set the Prisoner Category in Jail Settings first."))
 
 	def validate_soldier(self):
+		before = self.get_doc_before_save()
+		if (
+			before
+			and (before.prisoner_type, before.soldier or None) != (self.prisoner_type, self.soldier or None)
+			and frappe.db.exists("Prisoner Custody", {"prisoner": self.name})
+		):
+			frappe.throw(_("The type and soldier of a prisoner with custody records cannot be changed."))
 		if self.prisoner_type != MILITARY:
 			self.soldier = None
 			self.military_number = None

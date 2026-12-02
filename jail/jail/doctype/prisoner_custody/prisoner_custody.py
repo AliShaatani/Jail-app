@@ -1,9 +1,11 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_to_date, format_datetime, get_datetime, now_datetime
+from frappe.utils import add_to_date, format_datetime, get_datetime, getdate, now_datetime
 
 # Browser clocks run slightly ahead of the server; "now" must not be refused as a future date.
+from ratings.ratings.scoring import EARLIEST_DATE
+
 CLOCK_TOLERANCE_MINUTES = 5
 
 
@@ -23,6 +25,7 @@ class PrisonerCustody(Document):
 		self.validate_room()
 		self.validate_dates()
 		self.validate_overlap()
+		self.validate_evaluations()
 		self.status = "Completed" if self.exit_date else "Ongoing"
 		# Unique column: the database itself refuses a second ongoing stay. Empty is stored as NULL.
 		self.active_prisoner = None if self.exit_date else self.prisoner
@@ -35,6 +38,8 @@ class PrisonerCustody(Document):
 		latest = add_to_date(now_datetime(), minutes=CLOCK_TOLERANCE_MINUTES)
 		for fieldname in ("entry_date", "exit_date"):
 			value = self.get(fieldname)
+			if value and getdate(value) < getdate(EARLIEST_DATE):
+				frappe.throw(_("{0} is too old.").format(_(self.meta.get_label(fieldname))))
 			if value and get_datetime(value) > latest:
 				frappe.throw(_("{0} cannot be in the future.").format(_(self.meta.get_label(fieldname))))
 		if self.exit_date and get_datetime(self.exit_date) < get_datetime(self.entry_date):
@@ -64,8 +69,35 @@ class PrisonerCustody(Document):
 					)
 				)
 
+	def validate_evaluations(self):
+		"""A stay must keep covering the days its prisoner was evaluated on."""
+		if self.is_new():
+			return
+		days = frappe.get_all("Prisoner Evaluation Log", filters={"custody": self.name}, pluck="date")
+		if any(
+			getdate(day) < getdate(self.entry_date) or (self.exit_date and getdate(day) > getdate(self.exit_date))
+			for day in days
+		):
+			frappe.throw(_("The prisoner was evaluated on days outside these dates."))
+
 	def on_update(self):
 		update_prisoner(self.prisoner)
+		self.warn_about_soldier()
+
+	def warn_about_soldier(self):
+		soldier = frappe.db.get_value("Prisoner", self.prisoner, "soldier")
+		if not soldier:
+			return
+		if frappe.db.get_value("Soldier", soldier, "camp") != self.camp:
+			self.warn(_("{0} is a soldier of another camp.").format(self.prisoner_name))
+		filters = [["soldier", "=", soldier], ["status", "=", "Present"], ["date", ">=", getdate(self.entry_date)]]
+		if self.exit_date:
+			filters.append(["date", "<", getdate(self.exit_date)])
+		if frappe.get_all("Soldier Evaluation Log", filters=filters, limit=1):
+			self.warn(_("{0} has soldier evaluations as Present during this stay.").format(self.prisoner_name))
+
+	def warn(self, message):
+		frappe.msgprint(message, indicator="orange", alert=True)
 
 	def after_delete(self):
 		update_prisoner(self.prisoner)

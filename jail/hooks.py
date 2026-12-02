@@ -24,12 +24,27 @@ add_to_apps_screen = [
 # Ratings asks other apps which soldiers are excused from an evaluation.
 ratings_roster_status = ["jail.integration.get_roster_statuses"]
 
+ratings_instructor_roles = {"Prisoner": "Jail Instructor"}
+ratings_session_doctypes = ["Prisoner Evaluation Session"]
+
+# The Soldier page counts its Prisoner profile, which only jail users may know about.
+override_whitelisted_methods = {
+	"frappe.desk.notifications.get_open_count": "jail.integration.get_open_count",
+}
+
 override_doctype_dashboards = {
 	"Soldier": "jail.integration.get_soldier_dashboard",
 }
 
 doc_events = {
-	"Soldier": {"on_update": "jail.integration.sync_prisoner_from_soldier"},
+	"Soldier": {
+		"on_update": "jail.integration.sync_prisoner_from_soldier",
+		"after_rename": "jail.integration.sync_prisoner_from_soldier",
+	},
+	"Instructor": {
+		"validate": "jail.integration.protect_prisoner_categories",
+		"on_trash": "jail.integration.protect_prisoner_categories",
+	},
 	"User": {"validate": "jail.integration.sync_directory_role"},
 }
 

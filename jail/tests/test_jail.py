@@ -3,11 +3,13 @@ from frappe.utils import add_days, add_to_date, now_datetime, today
 
 from jail import evaluation, movement
 from jail.custody import count_completed, get_stays_on
+from jail.integration import get_open_count
 from jail.install import _ensure_prisoner_category, _find_existing_category
 from jail.jail.report.prisoner_inventory.prisoner_inventory import execute as inventory
 from jail.permissions import has_app_permission
 from ratings.permissions import has_app_permission as has_ratings_permission
 from ratings.ratings import evaluation as ratings_evaluation
+from ratings.ratings import mobile
 from ratings.ratings.report.repeated_absence.repeated_absence import execute as repeated_absence
 from ratings.tests.test_evaluation import RatingsTestCase, make, make_user
 
@@ -493,3 +495,114 @@ class TestInstall(JailTestCase):
 		_ensure_prisoner_category()
 		self.assertEqual(frappe.db.get_single_value("Jail Settings", "prisoner_category"), "سجين")
 		self.assertEqual(frappe.db.get_value("Evaluation Category", "سجين", "subject_doctype"), "Prisoner")
+
+
+class TestIsolation(JailTestCase):
+	def test_ratings_manager_cannot_change_who_evaluates_prisoners(self):
+		manager = make_user(f"rm-{self.tag}@example.com", ["Ratings Manager"])
+		frappe.set_user(manager)
+		soldier_instructor = frappe.get_doc("Instructor", self.instructor)
+		soldier_instructor.phone = "0911"
+		soldier_instructor.save()
+		soldier_instructor.append("categories", {"category": self.category})
+		guard = frappe.get_doc("Instructor", {"user": self.guard})
+		guard.user = manager
+		new = frappe.get_doc(
+			{
+				"doctype": "Instructor",
+				"military_number": f"N-{self.tag}",
+				"instructor_name": "N",
+				"camp": self.camp,
+				"user": manager,
+				"categories": [{"category": self.category}],
+			}
+		)
+		for save in (soldier_instructor.save, guard.save, new.insert, guard.delete):
+			with self.assertRaises(frappe.PermissionError):
+				save()
+
+	def test_guards_stay_out_of_the_mobile_app(self):
+		guard = frappe.get_doc("Instructor", {"user": self.guard})
+		for usr in (guard.name, self.guard):
+			self.assertIsNone(mobile.find_user(usr))
+		frappe.set_user(self.guard)
+		self.assertIsNone(mobile.get_profile())
+		with self.assertRaises(frappe.PermissionError):
+			mobile.get_records()
+		frappe.set_user("Administrator")
+		# No phone account for anyone who evaluates prisoners, when created or later.
+		values = {"instructor_name": "P", "camp": self.camp, "phone": "0910001234"}
+		for categories in ([self.category], [self.category, "Soldier"]):
+			with self.assertRaises(frappe.ValidationError):
+				make("Instructor", military_number=f"P-{self.tag}", categories=[{"category": c} for c in categories], **values)
+		phone_account = make("Instructor", military_number=f"Q-{self.tag}", categories=[{"category": "Soldier"}], **values)
+		self.assertEqual(mobile.find_user(phone_account.name), phone_account.user)
+		phone_account.append("categories", {"category": self.category})
+		with self.assertRaises(frappe.ValidationError):
+			phone_account.save()
+		# With a real user, someone in both jobs may use the app for soldiers.
+		guard.append("categories", {"category": "Soldier"})
+		guard.save()
+		self.assertEqual(mobile.find_user(guard.name), self.guard)
+		frappe.set_user(self.guard)
+		self.assertEqual(mobile.get_profile().categories, [frappe._("Soldier")])
+
+	def test_category_in_use_keeps_its_subject(self):
+		category = frappe.get_doc("Evaluation Category", self.category)
+		category.subject_doctype = "Soldier"
+		with self.assertRaises(frappe.ValidationError):
+			category.save()
+
+	def test_jailed_soldier_cannot_be_swapped(self):
+		self.enter(self.military)
+		for field, value in (("prisoner_type", "Civilian"), ("soldier", self.soldiers[1])):
+			prisoner = frappe.get_doc("Prisoner", self.military)
+			prisoner.set(field, value)
+			with self.assertRaises(frappe.ValidationError):
+				prisoner.save()
+		civilian = frappe.get_doc("Prisoner", self.civilian)
+		civilian.soldier = ""
+		civilian.save()
+
+	def test_only_system_managers_change_the_category(self):
+		other = make("Evaluation Category", category=f"P {self.tag}", subject_doctype="Prisoner").name
+		frappe.set_user(self.manager)
+		prisoner = frappe.get_doc("Prisoner", self.civilian)
+		prisoner.category = other
+		prisoner.save()
+		self.assertEqual(prisoner.category, self.category)
+
+	def test_stay_keeps_covering_its_evaluations(self):
+		(stay,) = self.enter(self.civilian, date=self.ago(days=5))
+		make_log = frappe.get_doc(
+			{
+				"doctype": "Prisoner Evaluation Log",
+				"prisoner": self.civilian,
+				"custody": stay,
+				"date": add_days(today(), -3),
+			}
+		)
+		make_log.flags.jail_generated = True
+		make_log.insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		custody = frappe.get_doc("Prisoner Custody", stay)
+		custody.entry_date = self.ago(days=1)
+		with self.assertRaises(frappe.ValidationError):
+			custody.save()
+
+	def test_bad_input_is_reported(self):
+		for rows in ("{", '{"a": 1}', '["x"]', frappe.as_json([{"prisoner": self.civilian, "date": "abc"}])):
+			with self.assertRaises(frappe.ValidationError):
+				movement.save_movements("Entry", rows, self.camp)
+		with self.assertRaises(frappe.ValidationError):
+			self.enter(self.civilian, date="1900-01-01")
+
+	def test_guard_gets_nothing_from_ratings(self):
+		frappe.set_user(self.guard)
+		with self.assertRaises(frappe.PermissionError):
+			ratings_evaluation.get_home_data()
+
+	def test_soldier_page_does_not_reveal_prisoner(self):
+		counted = lambda: {row["doctype"] for row in get_open_count("Soldier", self.soldier)["count"]["external_links_found"]}
+		self.assertIn("Prisoner", counted())
+		frappe.set_user(self.user)
+		self.assertNotIn("Prisoner", counted())

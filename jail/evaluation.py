@@ -2,12 +2,20 @@
 
 import frappe
 from frappe import _
-from frappe.utils import getdate, today
+from frappe.utils import today
 
 from jail.custody import get_stays_on
 from jail.permissions import SUBJECT_DOCTYPE, get_instructor, is_system_manager
 from ratings.ratings.roster import get_categories
-from ratings.ratings.scoring import dump_item_scores, get_template_categories, get_template_items, parse_item_scores
+from ratings.ratings.scoring import (
+	dump_item_scores,
+	get_template_categories,
+	get_template_items,
+	lock,
+	parse_item_scores,
+	parse_payload,
+	validate_date,
+)
 
 FULL_JAIL = "Full Jail"
 SELECTED_ROOMS = "Selected Rooms"
@@ -113,8 +121,8 @@ def get_entry_data(template, category, camp, date=None, scope=FULL_JAIL, rooms=N
 	evaluator = get_evaluator()
 	template = frappe.get_doc("Evaluation Template", template)
 	check_access(evaluator, template, category, camp)
-	rooms = clean_rooms(scope, frappe.parse_json(rooms), camp)
-	roster, recorded = get_roster(camp, rooms, category, getdate(date or today()), template.name)
+	rooms = clean_rooms(scope, parse_payload(rooms or [], list, _("Invalid evaluation data.")), camp)
+	roster, recorded = get_roster(camp, rooms, category, validate_date(date), template.name)
 	room_names = dict(frappe.get_all("Jail Room", filters={"camp": camp}, fields=["name", "room_name"], as_list=True))
 	for prisoner in roster:
 		prisoner.room_name = room_names.get(prisoner.room)
@@ -135,9 +143,12 @@ def get_entry_data(template, category, camp, date=None, scope=FULL_JAIL, rooms=N
 @frappe.whitelist(methods=["POST"])
 def save_evaluation(payload):
 	evaluator = get_evaluator()
-	payload = frappe._dict(frappe.parse_json(payload))
+	payload = frappe._dict(parse_payload(payload, dict, _("Invalid evaluation data.")))
+	lock("Camp", [payload.camp])
 	attendees = []
 	for row in payload.attendees or []:
+		if not isinstance(row, dict):
+			frappe.throw(_("Invalid attendee data."))
 		row = frappe._dict(row)
 		attendees.append(
 			{
@@ -153,7 +164,7 @@ def save_evaluation(payload):
 			"evaluation_template": payload.evaluation_template,
 			"category": payload.category,
 			"camp": payload.camp,
-			"date": getdate(payload.date or today()),
+			"date": validate_date(payload.date),
 			"scope": payload.scope or FULL_JAIL,
 			"rooms": [{"room": room} for room in payload.rooms or []],
 			"total_strength": payload.total_strength,

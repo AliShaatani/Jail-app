@@ -48,9 +48,11 @@ def get_camp(camp):
 
 
 @frappe.whitelist()
-def get_default_camp():
-	instructor = None if is_manager() else get_instructor()
-	return {"camp": instructor.camp if instructor else None, "locked": not is_manager()}
+def get_camps():
+	if is_manager():
+		return frappe.get_all("Camp", pluck="name", order_by="name")
+	instructor = get_instructor()
+	return [instructor.camp] if instructor else []
 
 
 def get_columns():

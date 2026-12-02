@@ -1,7 +1,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, getdate, today
+from frappe.utils import flt
 
 from jail import evaluation
 from ratings.ratings import scoring
@@ -13,24 +13,33 @@ class PrisonerEvaluationSession(Document):
 	def validate(self):
 		if not self.flags.jail_tool:
 			frappe.throw(_("Create evaluations with the Prisoner Evaluation Tool."), frappe.PermissionError)
-		if getdate(self.date) > getdate(today()):
-			frappe.throw(_("{0} cannot be in the future.").format(_("Date")))
+		scoring.validate_date(self.date)
 		self.load_template()
-		# Two evaluations of one camp are checked one after the other, so neither misses the other.
-		frappe.db.get_value("Camp", self.camp, "name", for_update=True)
 		self.load_rooms()
 		if self.attendance_mode == "Count Only":
 			self.attendees = []
 			scoring.validate_counts(self)
+			self.warn_about_strength()
 			self.validate_count_only_duplicate()
 		else:
 			self.validate_attendees()
 		if self.evaluation_type == "Group":
+			scoring.require_present(self.present_count)
 			_total, self.final_percentage = self.score(self.group_scores)
 		else:
 			self.group_scores = []
 			present = [row.percentage for row in self.attendees if row.status == "Present"]
 			self.final_percentage = sum(present) / len(present) if present else 0
+
+	def warn_about_strength(self):
+		present, recorded = evaluation.get_roster(self.camp, self._rooms, self.category, self.date)
+		registered = len(present) + len(recorded)
+		if self.total_strength > registered:
+			frappe.msgprint(
+				_("Total Strength is higher than the registered strength ({0}).").format(registered),
+				indicator="orange",
+				alert=True,
+			)
 
 	def load_template(self):
 		template = frappe.get_doc("Evaluation Template", self.evaluation_template)

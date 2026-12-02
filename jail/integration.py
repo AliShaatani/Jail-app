@@ -4,7 +4,8 @@ import frappe
 from frappe import _
 
 from jail.custody import get_stays_on
-from jail.permissions import MANAGER_ROLE
+from jail.permissions import MANAGER_ROLE, SUBJECT_DOCTYPE, is_manager
+from ratings.ratings.roster import get_categories
 
 DIRECTORY_ROLE = "Ratings Directory Reader"
 
@@ -42,7 +43,7 @@ def get_soldier_values(soldier):
 	return {field: values.get(source) for field, source in SOLDIER_FIELDS.items()}
 
 
-def sync_prisoner_from_soldier(doc, method=None):
+def sync_prisoner_from_soldier(doc, method=None, *args):
 	prisoner = frappe.db.get_value("Prisoner", {"soldier": doc.name}, ["name", *SOLDIER_FIELDS], as_dict=True)
 	if not prisoner:
 		return
@@ -60,3 +61,30 @@ def sync_directory_role(doc, method=None):
 		doc.append("roles", {"role": DIRECTORY_ROLE})
 	elif was_manager and MANAGER_ROLE not in roles:
 		doc.roles = [row for row in doc.roles if row.role != DIRECTORY_ROLE]
+
+
+def protect_prisoner_categories(doc, method=None):
+	"""Who evaluates prisoners, where, and under which user, is decided by Jail Managers."""
+	if is_manager():
+		return
+	prisoner_categories = set(get_categories(SUBJECT_DOCTYPE))
+
+	def access(instructor):
+		categories = {row.category for row in instructor.categories} & prisoner_categories if instructor else set()
+		return (categories, instructor.user, instructor.camp) if categories else None
+
+	after = None if method == "on_trash" else access(doc)
+	if after != access(doc if method == "on_trash" else doc.get_doc_before_save()):
+		frappe.throw(_("Only a Jail Manager can change who evaluates prisoners."), frappe.PermissionError)
+
+
+@frappe.whitelist()
+def get_open_count(doctype, name, items=None):
+	from frappe.desk.notifications import get_open_count as original
+
+	out = original(doctype, name, items) or {}
+	counts = out.get("count") or {}
+	for key in ("external_links_found", "internal_links_found"):
+		if key in counts:
+			counts[key] = [row for row in counts[key] if frappe.has_permission(row["doctype"], "read")]
+	return out

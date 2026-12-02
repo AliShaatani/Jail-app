@@ -215,7 +215,11 @@ class PrisonerEvaluation {
 			payload.total_strength = this.field("total-strength").val();
 			payload.absent_count = this.field("absent-count").val();
 		}
-		frappe.call({ method: "jail.evaluation.save_evaluation", args: { payload }, freeze: true }).then(({ message }) => {
+		if (this.saving) return;
+		this.saving = true;
+		const request = frappe.call({ method: "jail.evaluation.save_evaluation", args: { payload }, freeze: true });
+		request.always(() => (this.saving = false));
+		request.then(({ message }) => {
 			frappe.show_alert({ message: __("Evaluation saved"), indicator: "green" });
 			this.field("entry-body").empty();
 			if (message.group_result) frappe.set_route("Form", "Prisoner Group Evaluation Log", message.group_result);
