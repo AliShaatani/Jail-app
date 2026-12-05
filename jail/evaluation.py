@@ -102,10 +102,15 @@ def get_home():
 		if template.categories:
 			templates.append(template)
 	camps = [evaluator.camp] if evaluator.camp else frappe.get_all("Camp", pluck="name", order_by="name")
+	# Start on the camp holding the most prisoners, so the first load is not an empty camp.
+	held = frappe.get_all(
+		"Prisoner Custody", filters={"status": "Ongoing", "camp": ["in", camps or [""]]}, pluck="camp"
+	)
 	return {
 		"date": today(),
 		"camp": evaluator.camp,
 		"camps": camps,
+		"default_camp": max(camps, key=held.count) if camps else None,
 		"templates": templates,
 		"rooms": frappe.get_all(
 			"Jail Room",

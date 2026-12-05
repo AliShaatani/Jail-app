@@ -12,8 +12,8 @@ def execute(filters=None):
 	# get_list, not get_all: instructors only see prisoners of their own categories.
 	rows = frappe.get_list(
 		"Prisoner Custody",
-		filters={"camp": camp, "status": "Ongoing"},
-		fields=["name as custody", "prisoner", "prisoner_name", "prisoner_type", "room", "entry_date"],
+		filters={"status": "Ongoing", **({"camp": camp} if camp else {})},
+		fields=["name as custody", "camp", "prisoner", "prisoner_name", "prisoner_type", "room", "entry_date"],
 		order_by="entry_date",
 		limit=0,
 	)
@@ -37,9 +37,7 @@ def execute(filters=None):
 
 def get_camp(camp):
 	if is_manager():
-		if not camp:
-			frappe.throw(_("Select the camp."))
-		return camp
+		return camp  # blank: every camp
 	instructor = get_instructor()
 	if not instructor:
 		frappe.throw(_("Your user is not linked to an Instructor with a prisoner category."), frappe.PermissionError)
@@ -60,6 +58,7 @@ def get_columns():
 		{"label": _("Prisoner"), "fieldname": "prisoner", "fieldtype": "Link", "options": "Prisoner", "width": 180},
 		{"label": _("Prisoner Name"), "fieldname": "prisoner_name", "fieldtype": "Data", "width": 200},
 		{"label": _("Prisoner Type"), "fieldname": "prisoner_type", "fieldtype": "Data", "width": 120},
+		{"label": _("Camp"), "fieldname": "camp", "fieldtype": "Data", "width": 140},
 		{"label": _("Room / Cell"), "fieldname": "room", "fieldtype": "Link", "options": "Jail Room", "width": 140},
 		{"label": _("Entry Date"), "fieldname": "entry_date", "fieldtype": "Datetime", "width": 180},
 		{"label": _("Previous Entries"), "fieldname": "previous_entries", "fieldtype": "Int", "width": 180},

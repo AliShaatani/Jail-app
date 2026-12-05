@@ -14,6 +14,7 @@ class PrisonerMovement {
 			single_column: true,
 		});
 		this.state = { action: "Entry", mode: "One", camp: null, prisoner: null };
+		this.camps = {}; // prisoner -> camp, for the room lists
 		this.page.main.addClass("ratings-modern");
 		this.$head = $('<div class="ratings-entry__results"></div>').appendTo(this.page.main);
 		this.$body = $('<div class="ratings-entry__results"></div>').appendTo(this.page.main);
@@ -89,6 +90,7 @@ class PrisonerMovement {
 	}
 
 	row_fields(in_grid) {
+		const me = this;
 		const fields = [
 			{
 				fieldname: "prisoner",
@@ -102,6 +104,12 @@ class PrisonerMovement {
 					query: "jail.movement.search_prisoners",
 					filters: { action: this.state.action, camp: this.state.camp || "" },
 				}),
+				// In the table each row's room list follows that row's prisoner.
+				onchange: in_grid
+					? function () {
+							me.get_camp(this.get_value());
+					  }
+					: null,
 			},
 			{
 				fieldname: "date",
@@ -121,7 +129,9 @@ class PrisonerMovement {
 					options: "Jail Room",
 					in_list_view: 1,
 					columns: 2,
-					get_query: () => ({ filters: { camp: this.state.camp || "" } }),
+					get_query: (row) => ({
+						filters: { camp: (in_grid && this.camps[row?.prisoner]) || this.state.camp || "" },
+					}),
 				},
 				{
 					fieldname: "offense",
@@ -156,9 +166,30 @@ class PrisonerMovement {
 		this.body.make();
 		if (single) {
 			const prisoner = this.body.get_field("prisoner");
-			if (!this.is_entry) prisoner.df.onchange = () => this.show_stay();
+			prisoner.df.onchange = () => (this.is_entry ? this.fill_camp() : this.show_stay());
 			if (this.state.prisoner) prisoner.set_value(this.state.prisoner);
 		}
+	}
+
+	// An entry with no camp chosen takes the prisoner's camp, so the room list has something to show.
+	fill_camp() {
+		const prisoner = this.body.get_value("prisoner");
+		if (!prisoner || this.state.camp) return;
+		this.get_camp(prisoner).then((camp) => {
+			if (!camp || this.state.camp) return;
+			// Set state first so the head's onchange sees no change and keeps the chosen prisoner.
+			this.state.camp = camp;
+			this.head.set_value("camp", camp);
+		});
+	}
+
+	get_camp(prisoner) {
+		if (!prisoner) return Promise.resolve(null);
+		if (prisoner in this.camps) return Promise.resolve(this.camps[prisoner]);
+		return frappe.db.get_value("Prisoner", prisoner, "camp").then(({ message }) => {
+			this.camps[prisoner] = message?.camp || null;
+			return this.camps[prisoner];
+		});
 	}
 
 	show_stay() {

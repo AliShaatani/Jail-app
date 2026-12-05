@@ -1,6 +1,6 @@
 frappe.query_reports["Prisoner Inventory"] = {
 	filters: [
-		{ fieldname: "camp", label: __("Camp"), fieldtype: "Select", options: [""], reqd: 1 },
+		{ fieldname: "camp", label: __("Camp"), fieldtype: "Select", options: [""] },
 	],
 	onload(report) {
 		// Guards may not read Camp, so the choices come from the report itself.
@@ -8,7 +8,9 @@ frappe.query_reports["Prisoner Inventory"] = {
 			const filter = report.get_filter("camp");
 			filter.df.options = ["", ...message];
 			filter.refresh();
-			if (message.length === 1) report.set_filter_value("camp", message[0]);
+			// shortcut: default camp is hard-coded by request, move to Jail Settings if sites differ.
+			const preferred = message.length === 1 ? message[0] : message.includes("التكبالي") ? "التكبالي" : null;
+			if (preferred && !report.get_filter_value("camp")) report.set_filter_value("camp", preferred);
 		});
 	},
 	formatter(value, row, column, data, default_formatter) {

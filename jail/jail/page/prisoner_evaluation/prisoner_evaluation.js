@@ -31,7 +31,7 @@ class PrisonerEvaluation {
 	}
 
 	render_form() {
-		const { templates, camps, date, camp } = this.home;
+		const { templates, camps, date, camp, default_camp } = this.home;
 		if (!templates.length) {
 			this.$main.html(`<div class="alert alert-info">${__("There are no active templates available.")}</div>`);
 			return;
@@ -45,7 +45,7 @@ class PrisonerEvaluation {
 						<select class="form-control" data-field="category"></select></div>
 					<div class="form-group"><label>${__("Camp")}</label>
 						<select class="form-control" data-field="camp" ${camp ? "disabled" : ""}>${camps
-							.map((name) => `<option>${this.escape(name)}</option>`)
+							.map((name) => `<option ${name === default_camp ? "selected" : ""}>${this.escape(name)}</option>`)
 							.join("")}</select></div>
 					<div class="form-group"><label>${__("Scope")}</label>
 						<select class="form-control" data-field="scope">
