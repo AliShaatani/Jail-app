@@ -1,0 +1,131 @@
+{
+ "app": "jail",
+ "creation": "2026-12-05 21:00:00",
+ "docstatus": 0,
+ "doctype": "Sidebar",
+ "header_icon": "lock",
+ "idx": 0,
+ "items": [
+  {
+   "type": "Link",
+   "label": "Home",
+   "link_type": "Workspace",
+   "link_to": "Jail",
+   "child": 0,
+   "icon": "house"
+  },
+  {
+   "type": "Section Break",
+   "label": "Daily Work",
+   "icon": "calendar-check",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Entry / Exit",
+   "link_type": "Page",
+   "link_to": "prisoner-movement",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Evaluation Tool",
+   "link_type": "Page",
+   "link_to": "prisoner-evaluation",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Prisoners",
+   "icon": "users",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner",
+   "link_type": "DocType",
+   "link_to": "Prisoner",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Custody",
+   "link_type": "DocType",
+   "link_to": "Prisoner Custody",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "label": "Jail Room",
+   "link_type": "DocType",
+   "link_to": "Jail Room",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Evaluations",
+   "icon": "clipboard-check",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 1
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Evaluation Session",
+   "link_type": "DocType",
+   "link_to": "Prisoner Evaluation Session",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Evaluation Log",
+   "link_type": "DocType",
+   "link_to": "Prisoner Evaluation Log",
+   "child": 1
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Group Evaluation Log",
+   "link_type": "DocType",
+   "link_to": "Prisoner Group Evaluation Log",
+   "child": 1
+  },
+  {
+   "type": "Section Break",
+   "label": "Reports",
+   "icon": "chart-column",
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0
+  },
+  {
+   "type": "Link",
+   "label": "Prisoner Inventory",
+   "link_type": "Report",
+   "link_to": "Prisoner Inventory",
+   "child": 1
+  },
+  {
+   "type": "Spacer"
+  },
+  {
+   "type": "Link",
+   "label": "Jail Settings",
+   "link_type": "DocType",
+   "link_to": "Jail Settings",
+   "child": 0,
+   "icon": "settings"
+  }
+ ],
+ "modified": "2026-12-05 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Jail",
+ "name": "Jail",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "Jail"
+}

@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 import frappe
+from werkzeug.exceptions import HTTPException
 from frappe.utils import add_days, add_to_date, now_datetime, today
 
 from jail import evaluation, movement
@@ -302,6 +305,42 @@ class TestPrisonerEvaluation(JailTestCase):
 			"item_scores": self.scores(template, *scores) if scores else [],
 		}
 
+	def test_jail_instructors_use_the_mobile_app(self):
+		# A prisoner evaluator saved with only a phone gets a phone account, like a soldier evaluator.
+		doc = make(
+			"Instructor", military_number=f"P-{self.tag}", instructor_name="P", camp=self.camp,
+			phone="0910001234", categories=[{"category": self.category}],
+		)
+		self.assertTrue(doc.user.endswith("@instructor.invalid"))
+		self.assertEqual(mobile.find_user(doc.name), doc.user)
+		frappe.set_user(doc.user)
+		self.assertEqual(mobile.get_profile().kinds, ["Prisoner"])
+
+		def request(path):
+			# Only for this check: saving below must not see a web request (it would start a new snapshot).
+			with patch.object(frappe.local, "request", frappe._dict(path=path), create=True), patch.object(frappe.local, "form_dict", frappe._dict()):
+				mobile.restrict_phone_accounts()
+
+		# Evaluating waits for the first password to be changed; the site stays closed.
+		with self.assertRaises(frappe.PermissionError):
+			request("/api/method/jail.evaluation.get_home")
+		mobile.change_password("Chosen-pass-77")
+		request("/api/method/jail.evaluation.get_home")
+		for path in ("/api/method/jail.movement.save_movements", "/api/resource/Prisoner"):
+			with self.assertRaises(frappe.PermissionError):
+				request(path)
+		with self.assertRaises(HTTPException):
+			request("/desk")
+
+		# What the app saves shows in its records, with the camp and the prisoners.
+		template = self.template()
+		saved = self.evaluate(template, [self.present(self.military, 10, 20, template=template), {"prisoner": self.civilian, "status": "Absent", "item_scores": []}])
+		(row,) = mobile.get_records()["records"]
+		self.assertEqual((row.name, row.units), (saved["name"], [self.camp]))
+		record = mobile.get_record(saved["name"])
+		self.assertEqual({a["person"] for a in record["attendees"]}, {self.military, self.civilian})
+		self.assertEqual(record["units"], [self.camp])
+
 	def test_individual_is_isolated_from_soldiers(self):
 		template = self.template()
 		frappe.set_user(self.guard)
@@ -520,32 +559,6 @@ class TestIsolation(JailTestCase):
 		for save in (soldier_instructor.save, guard.save, new.insert, guard.delete):
 			with self.assertRaises(frappe.PermissionError):
 				save()
-
-	def test_guards_stay_out_of_the_mobile_app(self):
-		guard = frappe.get_doc("Instructor", {"user": self.guard})
-		for usr in (guard.name, self.guard):
-			self.assertIsNone(mobile.find_user(usr))
-		frappe.set_user(self.guard)
-		self.assertIsNone(mobile.get_profile())
-		with self.assertRaises(frappe.PermissionError):
-			mobile.get_records()
-		frappe.set_user("Administrator")
-		# No phone account for anyone who evaluates prisoners, when created or later.
-		values = {"instructor_name": "P", "camp": self.camp, "phone": "0910001234"}
-		for categories in ([self.category], [self.category, "Soldier"]):
-			with self.assertRaises(frappe.ValidationError):
-				make("Instructor", military_number=f"P-{self.tag}", categories=[{"category": c} for c in categories], **values)
-		phone_account = make("Instructor", military_number=f"Q-{self.tag}", categories=[{"category": "Soldier"}], **values)
-		self.assertEqual(mobile.find_user(phone_account.name), phone_account.user)
-		phone_account.append("categories", {"category": self.category})
-		with self.assertRaises(frappe.ValidationError):
-			phone_account.save()
-		# With a real user, someone in both jobs may use the app for soldiers.
-		guard.append("categories", {"category": "Soldier"})
-		guard.save()
-		self.assertEqual(mobile.find_user(guard.name), self.guard)
-		frappe.set_user(self.guard)
-		self.assertEqual(mobile.get_profile().categories, [frappe._("Soldier")])
 
 	def test_category_in_use_keeps_its_subject(self):
 		category = frappe.get_doc("Evaluation Category", self.category)

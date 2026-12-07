@@ -26,6 +26,8 @@ ratings_roster_status = ["jail.integration.get_roster_statuses"]
 
 ratings_instructor_roles = {"Prisoner": "Jail Instructor"}
 ratings_session_doctypes = ["Prisoner Evaluation Session"]
+# Evaluating prisoners from the instructors' mobile app.
+ratings_mobile_methods = [f"jail.evaluation.{name}" for name in ("get_home", "get_entry_data", "save_evaluation")]
 
 # The Soldier page counts its Prisoner profile, which only jail users may know about.
 override_whitelisted_methods = {

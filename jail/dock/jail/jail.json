@@ -1,0 +1,63 @@
+{
+ "app": "jail",
+ "creation": "2026-12-05 20:00:00",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "system-monitor-soft",
+   "link_type": "Sidebar",
+   "title": "السجن",
+   "link_to": "Jail"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "automation-cycle-soft",
+   "link_type": "URL",
+   "title": "دخول وخروج السجناء",
+   "url": "/desk/prisoner-movement"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "workflow-builder-soft",
+   "link_type": "URL",
+   "title": "أداة تقييم السجناء",
+   "url": "/desk/prisoner-evaluation"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "data-table-soft",
+   "link_type": "URL",
+   "title": "جرد السجناء",
+   "url": "/desk/query-report/Prisoner Inventory"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "contacts-cards-soft",
+   "link_type": "URL",
+   "title": "السجناء",
+   "url": "/desk/prisoner"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "geo-pin-soft",
+   "link_type": "URL",
+   "title": "غرف السجن",
+   "url": "/desk/jail-room"
+  }
+ ],
+ "modified": "2026-12-05 20:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "jail",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}
